@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolsa de Dracmas — Fantasia</title>
+<style>
+  :root{
+    /* Paleta fantasiosa */
+    --bg:#0b0f16;
+    --text:#f6f1e9; --muted:#cbbfae;
+
+    /* Metais */
+    --bronze-1:#8c6239; --bronze-2:#c69256;
+    --prata-1:#bfc7d3;  --prata-2:#edf2f7;
+    --ouro-1:#d4af37;   --ouro-2:#ffe26f;
+    --dia-1:#77e7ff;    --dia-2:#b9f2ff;
+
+    --shadow:0 12px 38px rgba(0,0,0,.5);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--text);
+    font-family:"Cinzel", ui-serif, Georgia, "Times New Roman", serif;
+    background:
+      radial-gradient(1200px 800px at 20% -10%, #1f2c44 0%, transparent 60%),
+      radial-gradient(900px 700px at 90% 120%, #14223a 0%, transparent 60%),
+      conic-gradient(from 200deg at 30% 10%, #0f1830, #0a1224, #0f1830),
+      linear-gradient(180deg, #162234, #0e1827);
+  }
+
+  .wrap{max-width:1200px; margin:28px auto; padding:0 16px; display:grid; grid-template-columns: 360px 1fr; gap:18px}
+  @media (max-width:980px){ .wrap{ grid-template-columns:1fr; } }
+
+  /* ================== BOLSA DE COURO ================== */
+  .pouch{
+    position:sticky; top:16px; border-radius:18px; overflow:hidden; box-shadow:var(--shadow);
+    border:1px solid rgba(255,255,255,.08);
+    background:
+      radial-gradient(220px 140px at 80% 0%, rgba(255,255,255,.06), transparent 60%),
+      repeating-linear-gradient(25deg, #3f2a1f 0 14px, #4a3124 14px 28px),
+      radial-gradient(120% 120% at 10% 10%, #5b3d2e 0%, #36261e 60%, #2a1d17 100%);
+  }
+  .pouch-header{
+    padding:14px 16px; display:flex; align-items:center; justify-content:space-between;
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .pouch-title{ font-weight:800; letter-spacing:.6px; display:flex; gap:10px; align-items:center }
+  .rune{
+    width:26px; height:26px; border-radius:6px; display:inline-block;
+    background:
+      radial-gradient(circle at 40% 35%, #fff8, #fff0 60%),
+      conic-gradient(from 0turn, #7ff, #0bf, #7ff);
+    box-shadow:0 0 18px rgba(127,255,255,.35), inset 0 0 10px rgba(255,255,255,.3);
+    animation:spin 7s linear infinite;
+  }
+  @keyframes spin {to{transform:rotate(1turn)}}
+
+  .pouch-canvas{
+    position:relative; height:230px; overflow:hidden;
+    background:
+      radial-gradient(70% 120% at 50% -20%, rgba(255,255,255,.08), transparent 60%);
+  }
+
+  /* corpo da bolsa */
+  .leather{
+    --edge:#1e1611;
+    position:absolute; inset:26px 18px 18px 18px; border-radius:20px 20px 36px 36px;
+    background:
+      radial-gradient(140% 100% at 50% -40%, #61412f 0%, #4d3427 45%, #3a291f 70%, #2d1f18 100%),
+      url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity=".06"/></svg>');
+    border:2px solid var(--edge);
+    box-shadow: inset 0 12px 24px rgba(0,0,0,.45), inset 0 -10px 18px rgba(0,0,0,.5);
+  }
+  .leather::after{ /* costuras */
+    content:""; position:absolute; inset:12px; border-radius:16px 16px 28px 28px;
+    border:2px dashed #a07a55aa; pointer-events:none; mix-blend-mode:screen;
+  }
+
+  /* Tampa com fecho */
+  .flap{
+    position:absolute; left:18px; right:18px; top:6px; height:84px; transform-origin:top center;
+    background:
+      radial-gradient(80% 160% at 50% -30%, #6b4734 0%, #503628 55%, #3a291f 100%);
+    border:2px solid #1f140f; border-bottom:none; border-radius:18px 18px 0 0;
+    box-shadow: inset 0 10px 18px rgba(0,0,0,.35);
+    transition: transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .pouch.open .flap{ transform:rotateX(55deg) }
+  .clasp{
+    position:absolute; top:70px; left:50%; transform:translateX(-50%);
+    width:64px; height:26px; border-radius:0 0 12px 12px;
+    background:linear-gradient(180deg, #caa35a, #8e6d2c);
+    border:2px solid #44320f; box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 3px 0 #2a1d17;
+  }
+
+  /* Conteúdo interno que enche (pilha de moedas) */
+  .fill{
+    position:absolute; left:20px; right:20px; bottom:18px;
+    height:8%; /* será atualizado via JS */
+    border-radius:0 0 30px 30px;
+    overflow:hidden;
+    transition: height .65s cubic-bezier(.2,.8,.2,1);
+    box-shadow: inset 0 6px 14px rgba(0,0,0,.45);
+    background:
+      radial-gradient(24px 14px at 20% 15%, #fff6, #0000 60%),
+      radial-gradient(24px 14px at 70% 25%, #fff4, #0000 60%),
+      repeating-radial-gradient(circle at 10% 90%, #e2c57a 0 6px, #caa55a 6px 12px, #a37b3e 12px 18px),
+      repeating-radial-gradient(circle at 60% 60%, #d9b06a 0 6px, #c2924a 6px 12px, #875f34 12px 18px),
+      linear-gradient(180deg, #5b3e2b80, #3a2a1f);
+    filter: saturate(1.05);
+  }
+
+  .chips{
+    padding:10px 14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .chip{ display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px;
+    background:rgba(0,0,0,.25); border:1px solid rgba(0,0,0,.6); font-weight:800 }
+
+  .btn-reset{
+    margin-left:auto; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:800;
+    background:linear-gradient(180deg, #5a3f2f, #412c22); color:#ffe2c6;
+    border:1px solid #2a1d17; box-shadow:0 4px 0 #2a1d17;
+  }
+  .btn-reset:active{ transform:translateY(1px); box-shadow:0 3px 0 #2a1d17 }
+
+  /* ================== LISTA / CARDS ================== */
+  .rules{color:var(--muted); font-size:13px; margin-bottom:8px}
+  .grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  @media (max-width:980px){ .grid{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .grid{ grid-template-columns:1fr;} }
+
+  .card{
+    position:relative; padding:14px; border-radius:16px; overflow:hidden;
+    background:
+      radial-gradient(180px 120px at 85% -10%, rgba(255,255,255,.08), transparent 60%),
+      linear-gradient(180deg, #1a222f, #0c1420);
+    border:1px solid rgba(255,255,255,.08);
+    box-shadow:var(--shadow); isolation:isolate;
+  }
+  .card::after{
+    content:""; position:absolute; inset:-30% -20% auto auto; width:140px; height:120px; border-radius:50%;
+    filter:blur(28px); opacity:.25;
+  }
+  .card.bronze::after{ background:radial-gradient(var(--bronze-2), transparent 60%) }
+  .card.prata::after{ background:radial-gradient(var(--prata-2), transparent 60%) }
+  .card.ouro::after{ background:radial-gradient(var(--ouro-2), transparent 60%) }
+  .card.diamante::after{ background:radial-gradient(var(--dia-2), transparent 60%) }
+
+  .head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px}
+  .badge{font-weight:900; text-transform:uppercase; font-size:12px; opacity:.95; padding:6px 10px;
+    border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03)}
+  .unit{font-size:12px; color:var(--muted)}
+  .count{display:flex; align-items:flex-end; gap:8px}
+  .flip{font-variant-numeric:tabular-nums; font-weight:900; font-size:40px; line-height:1; perspective:800px; min-width:2ch}
+  .flip > .digit{display:inline-block; transform-origin:center bottom; transition:transform .35s}
+  .flip.add > .digit{ animation:flipAdd .35s ease }
+  .flip.sub > .digit{ animation:flipSub .35s ease }
+  @keyframes flipAdd{ 50%{ transform:rotateX(180deg) } 100%{ transform:rotateX(360deg) } }
+  @keyframes flipSub{ 50%{ transform:rotateX(-180deg) } 100%{ transform:rotateX(-360deg) } }
+
+  .actions{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px}
+  .btn{border:1px solid rgba(255,255,255,.1); padding:10px; border-radius:12px; text-align:center; cursor:pointer; font-weight:800}
+  .btn.plus{ background:linear-gradient(180deg, #24402b, #1a2d20) }
+  .btn.plus:hover{ filter:brightness(1.15) }
+  .btn.minus{ background:linear-gradient(180deg, #402424, #2b1a1a) }
+  .btn.minus:hover{ filter:brightness(1.1) }
+  .btn.plus.pulse{ animation:pulse .5s ease }
+  .btn.minus.shake{ animation:shake .35s ease }
+  @keyframes pulse{ 50%{ box-shadow:0 0 0 12px rgba(40,220,160,.15) } }
+  @keyframes shake{ 10%,90%{ transform:translateX(-1px) } 20%,80%{ transform:translateX(2px) } 30%,50%,70%{ transform:translateX(-4px) } 40%,60%{ transform:translateX(4px) } }
+
+  .progress{height:8px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+    border-radius:999px; overflow:hidden; margin-top:12px}
+  .bar{height:100%; width:0%}
+  .bronze .bar{ background:linear-gradient(90deg, var(--bronze-1), var(--bronze-2)) }
+  .prata .bar{ background:linear-gradient(90deg, var(--prata-1), var(--prata-2)) }
+  .ouro .bar{ background:linear-gradient(90deg, var(--ouro-1), var(--ouro-2)) }
+  .diamante .bar{ background:linear-gradient(90deg, var(--dia-1), var(--dia-2)) }
+
+  .legend{display:flex; justify-content:space-between; margin-top:6px; color:var(--muted); font-size:12px}
+
+  /* ================== MOEDAS QUE VOAM ================== */
+  .coin{
+    position:fixed; left:0; top:0; width:28px; height:28px; border-radius:50%;
+    pointer-events:none; z-index:1000; opacity:0; transform:translate(-50%,-50%) scale(.7);
+    box-shadow:0 8px 22px rgba(0,0,0,.45), inset 0 2px 6px rgba(255,255,255,.35);
+  }
+  .coin::after{
+    content:attr(data-label);
+    position:absolute; inset:auto 0 -18px 0; text-align:center; font-size:11px; color:var(--muted);
+  }
+  .coin.bronze{ background:radial-gradient(circle at 30% 30%, #ffe0b8, var(--bronze-2) 35%, var(--bronze-1) 70%); }
+  .coin.prata { background:radial-gradient(circle at 30% 30%, #fff, var(--prata-2) 35%, var(--prata-1) 70%); }
+  .coin.ouro  { background:radial-gradient(circle at 30% 30%, #fff7cc, var(--ouro-2) 35%, var(--ouro-1) 70%); }
+  .coin.diamante{
+    background:radial-gradient(circle at 40% 40%, #fff, var(--dia-2) 45%, var(--dia-1) 75%);
+    filter: drop-shadow(0 0 12px rgba(185,242,255,.7));
+  }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="wrap">
+    <!-- BOLSA -->
+    <aside class="pouch" id="pouch">
+      <div class="pouch-header">
+        <div class="pouch-title"><span class="rune" aria-hidden="true"></span> Bolsa de Dracmas</div>
+        <div style="font-size:12px; color:var(--muted)">Salva automaticamente</div>
+      </div>
+
+      <div class="pouch-canvas" id="pouchCanvas">
+        <div class="flap"></div>
+        <div class="leather"></div>
+        <!-- a pilha de moedas que enche a bolsa -->
+        <div class="fill" id="pouchFill" aria-hidden="true"></div>
+        <div class="clasp" title="Fecho"></div>
+      </div>
+
+      <div class="chips">
+        <span class="chip">💰 Bronze base: <strong id="t-base">0</strong></span>
+        <span class="chip">🟤 <strong id="t-b">0</strong></span>
+        <span class="chip">⚪ <strong id="t-s">0</strong></span>
+        <span class="chip">🟡 <strong id="t-g">0</strong></span>
+        <span class="chip">💎 <strong id="t-d">0</strong></span>
+        <button class="btn-reset" id="btnReset" title="Zera e apaga o salvo">Zerar</button>
+      </div>
+    </aside>
+
+    <!-- CONTEÚDO -->
+    <main>
+      <div class="rules"><strong>Regras:</strong> 10 Bronze = 1 Prata • 10 Prata = 1 Ouro • 100 Ouro = 1 Diamante (1 Diamante = 10.000 Bronze)</div>
+      <section class="grid" id="grid"></section>
+    </main>
+  </div>
+
+<script>
+/* ================== Configuração ================== */
+const DENOMS = [
+  { key:'bronze',   label:'Bronze',   carry:10,  tip:'10 Bronze = 1 Prata', emoji:'🟤' },
+  { key:'prata',    label:'Prata',    carry:10,  tip:'10 Prata = 1 Ouro',   emoji:'⚪' },
+  { key:'ouro',     label:'Ouro',     carry:100, tip:'100 Ouro = 1 Diamante', emoji:'🟡' },
+  { key:'diamante', label:'Diamante', carry:Infinity, tip:'Moeda máxima', emoji:'💎' },
+];
+const BRONZE_PER = { bronze:1, prata:10, ouro:100, diamante:10000 };
+const LS_KEY = 'dracma_wallet_v2';
+
+/* Capacidade visual para encher a bolsa:
+   100% da altura quando atinge 10.000 bronze-base (1 diamante).
+   Ajuste CAP se quiser uma bolsa que "encha" mais rápido ou mais devagar. */
+const CAP = 10000;
+
+const state = { bronze:0, prata:0, ouro:0, diamante:0 };
+const grid = document.getElementById('grid');
+const pouch = document.getElementById('pouch');
+const pouchCanvas = document.getElementById('pouchCanvas');
+const fillEl = document.getElementById('pouchFill');
+
+const tBase = document.getElementById('t-base');
+const tB = document.getElementById('t-b');
+const tS = document.getElementById('t-s');
+const tG = document.getElementById('t-g');
+const tD = document.getElementById('t-d');
+
+/* ================== Helpers visuais ================== */
+function centerOf(el){
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width/2, y: r.top + r.height/2 };
+}
+function flapOpen(ms=450){
+  pouch.classList.add('open');
+  setTimeout(()=>pouch.classList.remove('open'), ms);
+}
+function nextLabel(key){ const i = DENOMS.findIndex(d=>d.key===key); return DENOMS[i+1]?.label ?? '—'; }
+function progressText(val, carry){ return carry===Infinity ? 'Sem próximo nível' : `${val%carry} / ${carry}`; }
+
+/* ================== UI: cards ================== */
+function createCard(d){
+  const card = document.createElement('div');
+  card.className = `card ${d.key}`;
+  card.innerHTML = `
+    <div class="head">
+      <span class="badge">${d.emoji} ${d.label}</span>
+      <span class="unit">${d.tip}</span>
+    </div>
+    <div class="count">
+      <div class="flip" id="flip-${d.key}"><span class="digit">0</span></div>
+      <span class="unit">unid.</span>
+    </div>
+    <div class="actions">
+      <div class="btn minus" data-act="sub1"  data-denom="${d.key}">−1</div>
+      <div class="btn minus" data-act="sub10" data-denom="${d.key}">−10</div>
+      <div class="btn plus"  data-act="add1"  data-denom="${d.key}">+1</div>
+      <div class="btn plus"  data-act="add10" data-denom="${d.key}">+10</div>
+    </div>
+    <div class="progress"><div class="bar" id="bar-${d.key}"></div></div>
+    <div class="legend">
+      <span id="legend-${d.key}">${progressText(0, d.carry)}</span>
+      <span>${d.carry===Infinity?'—':`→ ${nextLabel(d.key)}`}</span>
+    </div>
+  `;
+  return card;
+}
+DENOMS.forEach(d=>grid.appendChild(createCard(d)));
+
+/* ================== Persistência ================== */
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    const obj = JSON.parse(raw);
+    if(typeof obj === 'object'){
+      state.bronze = Math.max(0, obj.bronze|0);
+      state.prata  = Math.max(0, obj.prata |0);
+      state.ouro   = Math.max(0, obj.ouro  |0);
+      state.diamante = Math.max(0, obj.diamante|0);
+    }
+  }catch(e){}
+}
+
+/* ================== Conversão / Normalização ================== */
+function normalize(){
+  let totalB = state.bronze + state.prata*10 + state.ouro*100 + state.diamante*10000;
+  if(totalB<0) totalB=0;
+
+  const d = Math.floor(totalB/10000); totalB%=10000;
+  const g = Math.floor(totalB/100);   totalB%=100;
+  const s = Math.floor(totalB/10);    totalB%=10;
+  const b = totalB;
+
+  const prev = {...state};
+  state.bronze=b; state.prata=s; state.ouro=g; state.diamante=d;
+
+  updateUI(prev, state);
+  saveState();
+}
+
+/* ================== Ações ================== */
+function add(denom, amount=1, srcEl=null){
+  if(amount<=0) return;
+  spawnCoin('from-pouch', denom, srcEl); // nasce da bolsa
+  state[denom] += amount;
+  normalize();
+}
+function sub(denom, amount=1, srcEl=null){
+  if(amount<=0) return;
+  let totalB = state.bronze + state.prata*10 + state.ouro*100 + state.diamante*10000;
+  const deltaB = amount*BRONZE_PER[denom];
+  if(totalB<=0) return;
+  spawnCoin('to-pouch', denom, srcEl); // volta para a bolsa
+  totalB = Math.max(0, totalB - deltaB);
+  state.bronze = totalB; state.prata=0; state.ouro=0; state.diamante=0;
+  normalize();
+}
+
+/* ================== Animação: moedas voadoras ================== */
+function spawnCoin(direction, denom, srcEl){
+  const pouchTarget = centerOf(pouchCanvas);
+  const cardEl = document.getElementById(`flip-${denom}`)?.closest('.card');
+  if(!cardEl) return;
+  const cardTarget = centerOf(cardEl.querySelector('.badge'));
+
+  const from = (direction==='from-pouch') ? pouchTarget : (srcEl? centerOf(srcEl) : cardTarget);
+  const to   = (direction==='from-pouch') ? (srcEl? centerOf(srcEl) : cardTarget) : pouchTarget;
+
+  const coin = document.createElement('div');
+  coin.className = `coin ${denom}`;
+  coin.dataset.label = ({bronze:'🟤', prata:'⚪', ouro:'🟡', diamante:'💎'})[denom];
+  document.body.appendChild(coin);
+
+  // posição inicial
+  coin.style.left = from.x + 'px';
+  coin.style.top  = from.y + 'px';
+
+  // arco
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const ctrlY = -70 * (direction==='from-pouch' ? 1 : -1);
+
+  requestAnimationFrame(()=>{
+    coin.style.opacity = '1';
+    const anim = coin.animate([
+      { transform:`translate(-50%,-50%) translate(0px,0px) scale(.7) rotate(0turn)` },
+      { transform:`translate(calc(-50% + ${dx*0.5}px), calc(-50% + ${dy*0.5 + ctrlY}px)) scale(1) rotate(.5turn)` },
+      { transform:`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.95) rotate(1turn)` }
+    ], { duration:700, easing:'cubic-bezier(.2,.7,0,1)' });
+
+    flapOpen();
+    anim.onfinish = ()=>{ coin.remove(); };
+  });
+}
+
+/* ================== UI Update ================== */
+function setFlip(key, newVal, type){
+  const el = document.getElementById(`flip-${key}`); if(!el) return;
+  const digit = el.querySelector('.digit');
+  if(digit.textContent !== String(newVal)){
+    digit.textContent = newVal;
+    el.classList.remove('add','sub'); void el.offsetWidth;
+    el.classList.add(type==='add'?'add':'sub');
+  }
+}
+function setProgress(key, val, carry){
+  const bar = document.getElementById(`bar-${key}`);
+  const legend = document.getElementById(`legend-${key}`);
+  if(carry===Infinity){ bar.style.width='0%'; legend.textContent='Sem próximo nível'; return; }
+  const pct = Math.min(99, (val%carry)/carry*100);
+  bar.style.width = pct+'%';
+  legend.textContent = `${val%carry} / ${carry}`;
+}
+function updateFill(totalBronze){
+  // altura da pilha dentro da bolsa: 8% (vazio) → 92% (cheio)
+  const k = Math.min(totalBronze / CAP, 1);             // 0..1
+  const h = Math.round(8 + 84 * k);                     // %
+  fillEl.style.height = h + '%';
+}
+function updateChips(){
+  const totalB = state.bronze + state.prata*10 + state.ouro*100 + state.diamante*10000;
+  tBase.textContent = totalB;
+  tB.textContent = state.bronze;
+  tS.textContent = state.prata;
+  tG.textContent = state.ouro;
+  tD.textContent = state.diamante;
+  updateFill(totalB);
+}
+function updateUI(prev, curr){
+  for(const d of DENOMS){
+    const diff = curr[d.key] - prev[d.key];
+    setFlip(d.key, curr[d.key], diff>=0?'add':'sub');
+    setProgress(d.key, curr[d.key], d.carry);
+  }
+  updateChips();
+}
+
+/* ================== Eventos ================== */
+grid.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.btn'); if(!btn) return;
+  const denom = btn.dataset.denom;
+  const act = btn.dataset.act;
+
+  btn.classList.remove(btn.classList.contains('plus')?'pulse':'shake');
+  void btn.offsetWidth;
+  btn.classList.add(btn.classList.contains('plus')?'pulse':'shake');
+
+  const card = btn.closest('.card');
+  if(act==='add1') add(denom,1, card);
+  if(act==='add10') add(denom,10, card);
+  if(act==='sub1') sub(denom,1, card);
+  if(act==='sub10') sub(denom,10, card);
+});
+
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  const prev = {...state};
+  state.bronze=0; state.prata=0; state.ouro=0; state.diamante=0;
+  updateUI(prev, state);
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  flapOpen(600);
+});
+
+/* ================== Inicialização ================== */
+(function init(){
+  loadState();
+  normalize(); // normaliza e salva
+})();
+</script>
+</body>
+</html>
